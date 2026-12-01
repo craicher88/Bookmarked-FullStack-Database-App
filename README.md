@@ -1,280 +1,442 @@
 # Bookmarked — Full-Stack Book Tracking Application
 
-![React](https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
-![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-Backend-000000?logo=flask&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
-
-## Project Overview
-
-Bookmarked is a full-stack web application designed to manage
-a personal book library and maintain accurate reading statistics
-through automated database operations.
+Bookmarked is a full-stack web application I developed to manage
+a personal book library, track reading activity, and maintain
+database-backed reading statistics.
 
 The application integrates a React frontend, Python Flask backend,
-and relational SQLite database to support book management,
-searching, sorting, reading progress tracking, and automatically
-updated summary statistics.
+and SQLite relational database, supporting end-to-end CRUD
+operations, REST API communication, database-level automation,
+and transaction management.
 
-I independently developed the application across the frontend,
-backend, and database layers as my Arizona State University
-CSE 412 Database Management final project.
-
-The project emphasizes full-stack integration, relational database
-design, transaction management, data validation, and database-level
-automation.
+I developed the application across the frontend, backend, and
+database layers as my Arizona State University CSE 412 Database
+Management final project in Spring 2025.
 
 ## Technical Highlights
 
-- Developed a full-stack web application integrating React,
-  Flask, and SQLite.
-- Implemented end-to-end CRUD operations connecting the user
-  interface, backend, and relational database.
-- Designed a relational database schema to store book information,
-  reading statuses, series details, and summary counters.
-- Implemented row-level SQL triggers for INSERT, UPDATE, and
-  DELETE operations to automatically maintain read and unread totals.
-- Incorporated transaction handling, commit and rollback behavior,
-  and input validation to support data integrity.
-- Implemented search, sorting, and interactive book management
-  workflows through a React frontend.
+- Developed a complete full-stack application using React,
+  Python, Flask, and SQLite.
+- Implemented five REST API operations using GET, POST, PUT,
+  and DELETE HTTP methods.
+- Designed and implemented a relational database schema.
+- Developed three row-level SQL triggers to automatically
+  maintain reading statistics.
+- Implemented transaction handling with explicit commits
+  and rollbacks.
+- Used parameterized SQL values and application-level input
+  validation.
+- Implemented React state management, hooks, and component
+  communication.
+- Developed eight standalone SQL test scenarios, including
+  aggregation, window functions, and conditional ordering.
 
-## Technology Stack
+## Technologies
 
-| Layer | Technologies |
+| Category | Technologies and Concepts |
 | --- | --- |
 | Frontend | React, JavaScript, HTML, CSS |
-| Backend | Python, Flask |
-| Communication | REST-style HTTP requests |
+| Backend | Python, Flask, Flask-CORS |
+| Communication | REST API, HTTP, JSON, Fetch API |
 | Database | SQLite, SQL |
-| Database Concepts | Relational database design, row-level triggers, constraints, transactions |
+| React Concepts | useState, useEffect, props, callbacks, controlled inputs |
+| Database Concepts | CRUD, triggers, constraints, transactions, aggregation, window functions |
 
 ## Application Features
 
-- View and manage a personal book library.
+Bookmarked allows users to:
+
+- View their personal book library.
 - Add, update, and delete book records.
-- Search and sort existing books.
-- Track read and unread books.
-- Track books currently being read.
+- Search by title, author, or genre.
+- Sort books by title, author, or genre.
+- Expand individual books to view additional information.
+- Track finished books and books currently being read.
 - Track pre-ordered books.
-- Manage series information and book order within a series.
-- View automatically maintained read and unread totals.
-- Validate required book information before database operations.
+- Track series membership and position within a series.
+- View automatically refreshed library statistics.
 
 ## Application Interface
 
-### Main Library
+### Main Interface
 
-The main interface displays the current book library alongside
-summary statistics and forms for adding and updating records.
+The main interface combines the current library, reading
+statistics, and forms for adding and updating book records.
 
 ![Bookmarked main interface](assets/Frontend-MainPage.jpg)
 
-### Book Details
+### Expanded Book Details
 
-Users can expand individual books to view additional information,
-including reading status, pre-order status, and series information.
+Users can double-click individual books to display additional
+information, including reading status, pre-order status, and
+series information.
 
 ![Expanded book details](assets/Frontend-BookDetail.jpg)
 
 ### Adding and Updating Books
 
-The application provides forms for creating new book records and
-modifying existing records.
+The Add Book form validates required fields and series
+information before submitting a request to the backend.
 
-Required fields are validated before database operations, and
-changes are reflected in the library and associated summary
-statistics.
+The Update Book form allows users to select an existing book
+from a dropdown menu and automatically populates the form
+with its stored attributes.
+
+Pre-populating the form helps prevent users from accidentally
+overwriting existing values, particularly checkbox-based
+reading and series statuses.
 
 ## System Architecture
 
-The application is organized into three primary layers, separating
-user-interface behavior, backend request handling, and persistent
-data management.
+The application separates user-interface behavior, backend
+request processing, and persistent data management.
 
 ```mermaid
 flowchart TD
-    A["React Frontend"] <-->|HTTP Requests and Responses| B["Python Flask Backend"]
-    B <-->|SQL Operations and Results| C["SQLite Database"]
-    C --> D["Book Records"]
-    D -->|INSERT / UPDATE / DELETE| E["Database Triggers"]
-    E --> F["Read and Unread Counters"]
+    A["React Frontend"] <-->|HTTP / JSON| B["Python Flask REST API"]
+
+    subgraph DB["SQLite Database"]
+        C["Books Table"]
+        D["SQL Triggers"]
+        E["Counters Table"]
+
+        C -->|INSERT / UPDATE / DELETE| D
+        D --> E
+    end
+
+    B <-->|SQL Queries and CRUD| C
+    B <-->|Read and Unread Totals| E
 ```
 
 ### Frontend
 
-The React frontend manages user interaction and application
-presentation, including:
+The React frontend is organized into functional components
+with distinct responsibilities.
 
-- Library display and expanded book details.
-- Forms for creating and updating records.
-- Search and sorting functionality.
-- Reading status and series information.
-- Display of database-backed summary statistics.
-- Communication with the Flask backend.
+| Component | Responsibility |
+| --- | --- |
+| App | Parent component, shared refresh state, and application layout |
+| BookList | Library display, searching, sorting, expanded details, and deletion |
+| BookForm | Book creation and input validation |
+| BookUpdateForm | Book selection, form pre-population, and record updates |
+| Counters | Retrieval and display of library statistics |
+
+I used React's useState and useEffect hooks to manage
+component state and retrieve updated database-backed data.
+
+Props and callback functions coordinate communication
+between the parent and child components.
+
+Following successful add, update, or delete operations,
+the shared refresh state initiates retrieval of updated
+book records and summary statistics.
+
+Search and sorting functionality is implemented in the
+frontend using JavaScript array and string operations.
 
 ### Backend
 
-The Python Flask backend connects frontend requests to the
-relational database and handles:
+The Flask backend processes HTTP requests, validates
+application inputs, executes SQL queries, and returns
+JSON responses to the frontend.
 
-- HTTP request processing.
-- Input validation.
-- Database queries.
-- Book creation, retrieval, updates, and deletion.
-- Transaction management.
-- Returning updated data to the frontend.
+The backend incorporates:
 
-### Database
+- REST API endpoint development.
+- JSON request and response handling.
+- Cross-origin communication using Flask-CORS.
+- Reusable database connection and validation helpers.
+- Parameterized SQL values.
+- Explicit transaction handling.
+- HTTP status codes and error responses.
 
-The SQLite database manages persistent book records and summary
-counters while enforcing database-level constraints and maintaining
-counter consistency through SQL triggers.
+## REST API Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/books` | Retrieve all book records |
+| POST | `/books` | Create a new book record |
+| PUT | `/books/<id>` | Update supplied book attributes |
+| DELETE | `/books/<id>` | Delete a book by its identifier |
+| GET | `/counters` | Retrieve library summary statistics |
+
+The API uses HTTP response status codes to communicate
+successful operations, invalid input, missing records,
+and database errors.
 
 ## Database Design
 
-The relational database stores book information and maintains
-summary statistics independently of the frontend.
+The SQLite database contains two primary tables:
+`Books` and `Counters`.
 
-Book records include:
+### Books Table
 
-| Attribute | Purpose |
-| --- | --- |
-| Title | Identifies the book |
-| Author | Stores author information |
-| Genre | Categorizes the book |
-| Read Status | Indicates whether the book has been read |
-| Currently Reading | Tracks books in progress |
-| Pre-order Status | Identifies pre-ordered books |
-| Series Status | Indicates whether the book belongs to a series |
-| Number in Series | Tracks the book's position within a series |
+Stores individual book records and their associated
+reading and series information.
 
-A separate database structure maintains aggregate read and unread
-book counts.
-
-These values are automatically synchronized with changes to book
-records through database triggers.
-
-## Database Triggers and Automated Counter Management
-
-One of the primary technical features of Bookmarked is the use
-of row-level SQL triggers to maintain consistent summary statistics
-directly within the database.
-
-I implemented triggers that execute following:
-
-- `INSERT` operations
-- `UPDATE` operations
-- `DELETE` operations
-
-The triggers adjust the appropriate counters whenever book records
-are created, modified, or removed.
-
-| Database Operation | Read Counter | Unread Counter |
+| Attribute | Type | Description |
 | --- | --- | --- |
-| Insert a read book | +1 | No change |
-| Insert an unread book | No change | +1 |
-| Delete a read book | -1 | No change |
-| Delete an unread book | No change | -1 |
-| Update unread to read | +1 | -1 |
-| Update read to unread | -1 | +1 |
+| bookID | INTEGER | Auto-incrementing primary key |
+| title | TEXT | Required book title |
+| author | TEXT | Required author name |
+| genre | TEXT | Required book genre |
+| isRead | BOOLEAN | Whether the book has been read |
+| currentlyReading | BOOLEAN | Whether the book is currently being read |
+| isPreOrder | BOOLEAN | Whether the book is pre-ordered |
+| isSeries | BOOLEAN | Whether the book belongs to a series |
+| numInSeries | INTEGER | Position within a series |
+
+The title, author, and genre attributes use NOT NULL
+constraints.
+
+Optional reading and series status fields have default
+values, and a series number of -1 represents an
+unspecified series position.
+
+### Counters Table
+
+Maintains persistent summary values for read and unread
+books.
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| counterID | INTEGER | Primary key |
+| totalRead | INTEGER | Number of books marked as read |
+| totalUnread | INTEGER | Number of books marked as unread |
+
+The counters are initialized to zero when creating an
+empty application database.
+
+## Database Triggers
+
+One of the primary technical features of Bookmarked is
+the implementation of three row-level SQL triggers that
+maintain summary statistics directly within the database.
+
+### AFTER INSERT
+
+The insert trigger references the NEW row to determine
+the reading status of the newly created book.
+
+It increments either the read or unread counter.
+
+### AFTER DELETE
+
+The delete trigger references the OLD row to determine
+the reading status of the removed book.
+
+It decrements the appropriate counter and uses MAX()
+to prevent negative counter values.
+
+### AFTER UPDATE
+
+The update trigger references both the OLD and NEW
+rows to determine whether a book's read status has
+changed.
+
+It adjusts both counters when a book transitions
+between read and unread.
+
+A conditional WHEN clause prevents counter updates
+when the reading status remains unchanged.
+
+### Counter Behavior
+
+| Operation | Read Counter | Unread Counter |
+| --- | --- | --- |
+| Insert read book | +1 | No change |
+| Insert unread book | No change | +1 |
+| Delete read book | -1 | No change |
+| Delete unread book | No change | -1 |
+| Change unread to read | +1 | -1 |
+| Change read to unread | -1 | +1 |
 | Update without changing read status | No change | No change |
 
-Implementing this behavior at the database level eliminates the
-need for the frontend to independently calculate read and unread
-totals.
+The triggers demonstrate the use of:
 
-It also centralizes counter-maintenance logic within the database,
-helping maintain consistency between stored book records and the
-summary statistics presented to users.
+- Row-level database automation.
+- OLD and NEW row references.
+- SQL CASE expressions.
+- Conditional trigger execution.
+- Aggregate counter maintenance.
+- Database-level consistency.
 
-## Data Integrity and Transaction Management
+Maintaining these counters within the database eliminates
+the need for the React frontend to independently calculate
+read and unread totals.
 
-The application incorporates database-level and application-level
-safeguards to support reliable data modification.
+## Library Statistics
 
-These include:
+The application displays four summary statistics retrieved
+through the `/counters` endpoint.
 
-- Required-field constraints for core book information.
-- Input validation before database operations.
-- Transaction handling for data-modification operations.
-- Commits following successful database operations.
-- Rollbacks when database operations fail.
-- Automated synchronization of dependent counter values.
+| Statistic | Implementation |
+| --- | --- |
+| Total Read | Trigger-maintained database counter |
+| Total Unread | Trigger-maintained database counter |
+| Total Pre-Ordered | SQL COUNT query |
+| Total Currently Reading | SQL COUNT query |
 
-Transaction management helps ensure that unsuccessful operations
-do not leave partially applied changes in the database.
+This combines persistent, trigger-maintained summary values
+with aggregate queries executed when statistics are requested.
 
-Database triggers further support consistency by maintaining
-dependent summary values as book records change.
+## Data Validation and Error Handling
 
-## End-to-End Application Workflow
+Validation is implemented across the frontend, backend,
+and database layers.
 
-A typical data-modification workflow follows these steps:
+### Frontend Validation
 
-1. A user adds, updates, or deletes a book through the React
-   interface.
-2. The frontend sends the corresponding HTTP request to the
-   Flask backend.
-3. The backend processes the request and validates the supplied
-   information.
-4. The backend executes the appropriate SQL operation.
-5. Database triggers update dependent counter values when
-   necessary.
-6. The transaction is committed following a successful operation
-   or rolled back if the operation fails.
-7. Updated application data is returned to the frontend and
-   displayed to the user.
+- Required inputs for title, author, and genre.
+- Conditional series number requirements.
+- Numeric parsing and validation of series information.
+- Book selection requirements for update operations.
+- Confirmation before deleting book records.
+- User-facing success and error messages.
 
-This workflow demonstrates integration between user-interface
-components, backend request handling, relational database
-operations, and database-level automation.
+### Backend Validation
+
+- Required-field validation for book creation.
+- Reusable text, boolean, and integer validation helpers
+  for book updates.
+- Conversion of supported boolean representations.
+- Default values for optional book attributes.
+- Verification that a book exists before deletion.
+- HTTP error responses for invalid input and database errors.
+
+### Database Constraints
+
+- Primary key constraints.
+- Auto-incrementing book identifiers.
+- NOT NULL constraints for required fields.
+- Default values for optional attributes.
+- Parameterized SQL values for CRUD operations.
+
+## Transaction Management
+
+I implemented explicit SQLite transaction handling for
+database modifications using:
+
+- BEGIN to initiate transactions.
+- COMMIT following successful SQL modifications.
+- ROLLBACK when SQL modifications fail.
+- Exception handling for database errors.
+- Connection cleanup using finally blocks.
+
+Individual attribute updates are handled through a reusable
+backend helper function.
+
+The project demonstrates transaction management and
+database mechanisms supporting ACID principles, including
+atomicity, consistency, isolation, and durability.
+
+## SQL Testing and Advanced Queries
+
+In addition to the full-stack application, I developed a
+standalone SQL script containing the database schema,
+sample data, trigger definitions, and eight SQL test
+scenarios.
+
+The script can be executed independently of the React
+frontend and Flask backend.
+
+### CRUD Test Scenarios
+
+Six scenarios demonstrate:
+
+1. Retrieving the number of books by a particular author.
+2. Updating reading status after finishing a book.
+3. Deleting pre-ordered books.
+4. Inserting a book using required information and default
+   optional values.
+5. Updating previously unspecified series information.
+6. Retrieving book records grouped by title.
+
+### Advanced SQL Queries
+
+Two additional queries demonstrate more complex SQL concepts.
+
+#### Genre Ranking
+
+Uses COUNT(), GROUP BY, and the RANK() window function
+to calculate the number of books within each genre and
+rank genres by their book counts.
+
+#### Conditional Book Ordering
+
+Uses CASE expressions within an ORDER BY clause to:
+
+- Display series books before standalone books.
+- Organize series books by author and series number.
+- Organize standalone books by title.
+
+These scenarios demonstrate SQL capabilities beyond the
+application's standard CRUD functionality.
+
+## Application Workflow
+
+A typical book modification follows this workflow:
+
+1. The user interacts with a React component.
+2. The frontend submits an HTTP request to Flask.
+3. The backend processes and validates the supplied data.
+4. The backend executes the corresponding SQL operation.
+5. Database triggers update dependent counters when necessary.
+6. The SQL transaction is committed or rolled back.
+7. The backend returns an HTTP response.
+8. Following a successful response, React retrieves updated
+   book records and library statistics.
 
 ## Engineering Skills Demonstrated
 
 ### Full-Stack Development
 
-- React-based frontend development.
-- Python backend development with Flask.
-- Frontend and backend integration.
-- REST-style HTTP communication.
-- End-to-end CRUD implementation.
+- React component development.
+- State management and React hooks.
+- Controlled forms and dynamic user interfaces.
+- REST API development.
+- Python backend development.
+- JSON serialization and HTTP communication.
+- Frontend, backend, and database integration.
 
 ### Database Development
 
 - Relational database design.
-- SQL queries and data-modification operations.
-- Database constraints.
+- SQL CRUD operations.
+- Primary keys and database constraints.
 - Row-level database triggers.
-- Automated counter management.
 - Transaction management.
-- Commit and rollback behavior.
+- Aggregate SQL queries.
+- SQL window functions.
+- Conditional SQL expressions.
+- Database initialization.
+- Standalone SQL testing.
 
 ### Software Engineering
 
-- Separation of frontend, backend, and database responsibilities.
+- Separation of application responsibilities.
+- Reusable helper functions.
 - Input validation.
+- Error and exception handling.
 - Data integrity and consistency.
-- Integration across application layers.
-- Translating application requirements into functional software.
+- Component-based application architecture.
 
 ## Project Information
 
-| | |
+| Category | Details |
 | --- | --- |
-| Institution | Arizona State University |
+| University | Arizona State University |
 | Course | CSE 412 — Database Management |
+| Semester | Spring 2025 |
 | Project Type | Final Course Project |
-| Development | Individual Full-Stack Application |
-| Application Type | Database-Backed Web Application |
+| Application Type | Full-Stack Database-Backed Web Application |
 
-## Source Code Availability
+## Source Code
 
-The original source code remains private because this application
-was developed as university coursework.
+The original source code remains private because this
+application was developed as university coursework.
 
-This public repository serves as a technical portfolio, documenting
-the application's functionality, architecture, database design,
-implementation decisions, and project outcomes without publishing
-the original course solution.
+This public repository documents the application's
+functionality, architecture, database design, implementation
+decisions, and technical outcomes without publishing the
+original course solution.
